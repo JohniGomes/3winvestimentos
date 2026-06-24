@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3W Investimentos — Gestão Patrimonial</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg:     #1a1510;
+  --card:   #241e16;
+  --card2:  #2e2619;
+  --border: rgba(168,148,109,.2);
+  --blue:   #A8946D;
+  --blue2:  #FFFAF0;
+  --teal:   #c4aa87;
+  --gold:   #A8946D;
+  --gold2:  #F5E7CE;
+  --text:   #F5E7CE;
+  --muted:  #a8946d;
+  --green:  #A8946D;
+  --red:    #7A4E47;
+  --orange: #c4aa87;
+  --purple: #F5E7CE;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* Degradê APENAS no fundo */
+  background-image:
+    radial-gradient(ellipse 80% 60% at 15% 0%,   rgba(168,148,109,.12) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 90% 100%,  rgba(245,231,206,.05) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 50%,   rgba(26,21,16,1)      0%, transparent 100%);
+}
+
+/* ── HEADER ── */
+header {
+  position: sticky; top: 0; z-index: 100;
+  height: 58px; padding: 0 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(26,21,16,.96);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo { display: flex; align-items: center; gap: 12px; }
+
+.logo-mark {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: linear-gradient(135deg, #A8946D, #c4aa87);
+  display: flex; align-items: center; justify-content: center;
+  font: 700 13px 'Inter'; color: #fff; letter-spacing: -.5px;
+  flex-shrink: 0;
+}
+
+.logo h1 { font-size: 15px; font-weight: 700; color: #fff; }
+.logo span { font-size: 10px; color: var(--blue); letter-spacing: 2px; text-transform: uppercase; display: block; opacity: .65; }
+
+.header-right { display: flex; align-items: center; gap: 12px; }
+
+.client-badge {
+  font-size: 11px; font-weight: 600; color: var(--blue2);
+  background: rgba(219,163,103,.1); border: 1px solid rgba(219,163,103,.25);
+  border-radius: 6px; padding: 4px 12px; letter-spacing: .3px;
+}
+
+nav {
+  display: flex; gap: 1px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: 7px; padding: 3px;
+}
+
+nav button {
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); padding: 6px 18px; border-radius: 5px;
+  font: 500 12px 'Inter'; transition: all .2s;
+}
+
+nav button.active {
+  background: #A8946D; color: #FFFAF0;
+  box-shadow: 0 0 14px rgba(168,148,109,.3);
+}
+
+nav button:hover:not(.active) { background: rgba(168,148,109,.1); color: var(--text); }
+
+/* ── MAIN ── */
+main { padding: 24px 32px; max-width: 1600px; margin: 0 auto; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── PATRIMÔNIO HERO ── */
+.hero {
+  display: flex; align-items: stretch; gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.hero-item {
+  flex: 1; padding: 18px 22px;
+  background: var(--card);
+  display: flex; flex-direction: column; gap: 4px;
+  border-left: 3px solid transparent;
+}
+
+.hero-item.primary { border-left-color: var(--blue); }
+.hero-item.secondary { border-left-color: var(--teal); }
+.hero-item.tertiary { border-left-color: var(--gold); }
+
+.hero-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.6px; font-weight: 600; }
+
+.hero-val {
+  font: 700 28px 'JetBrains Mono'; color: #fff;
+  background: linear-gradient(90deg, #FFFAF0 30%, #A8946D);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.hero-item.secondary .hero-val { background: linear-gradient(90deg, #A8946D, #c4aa87); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-item.tertiary  .hero-val { background: linear-gradient(90deg, #F5E7CE, #A8946D); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.hero-sub { font-size: 11px; color: var(--muted); }
+
+/* ── FILTROS DASHBOARD ── */
+.dash-filters {
+  display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; align-items: center;
+}
+
+.dash-filters select, .dash-filters input {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text); padding: 6px 12px;
+  border-radius: 7px; font: 12px 'Inter';
+  cursor: pointer; transition: border-color .2s;
+}
+
+.dash-filters select:focus, .dash-filters input:focus { outline: none; border-color: var(--blue); }
+
+.filter-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; padding: 6px 4px; }
+
+.btn-reset {
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  padding: 6px 14px; border-radius: 7px; font: 12px 'Inter'; cursor: pointer;
+  transition: all .2s;
+}
+.btn-reset:hover { border-color: var(--blue); color: var(--text); }
+
+/* ── KPI STRIP ── */
+.kpi-strip {
+  display: flex; gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.kpi-item {
+  flex: 1; padding: 14px 16px;
+  background: var(--card);
+  border-top: 2px solid transparent;
+  transition: background .2s;
+}
+
+.kpi-item:hover { background: var(--card2); }
+.kpi-item.c-blue  { border-top-color: var(--blue); }
+.kpi-item.c-teal  { border-top-color: var(--teal); }
+.kpi-item.c-green { border-top-color: var(--green); }
+.kpi-item.c-gold  { border-top-color: var(--gold); }
+.kpi-item.c-orange{ border-top-color: var(--orange); }
+.kpi-item.c-purple{ border-top-color: var(--purple); }
+
+.kpi-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.6px; font-weight: 600; margin-bottom: 6px; }
+
+.kpi-v {
+  font: 600 18px 'JetBrains Mono'; color: #fff; line-height: 1; margin-bottom: 3px;
+}
+
+.kpi-v.c-blue   { color: var(--blue2); }
+.kpi-v.c-teal   { color: var(--teal); }
+.kpi-v.c-green  { color: var(--green); }
+.kpi-v.c-gold   { color: var(--gold); }
+.kpi-v.c-orange { color: var(--orange); }
+.kpi-v.c-purple { color: var(--purple); }
+
+.kpi-s { font-size: 10px; color: var(--muted); }
+
+/* ── CHARTS 2x2 ── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-bottom: 20px;
+}
+
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px;
+  border-top: 2px solid rgba(168,148,109,.5);
+}
+
+.chart-card.span2 { grid-column: span 2; }
+
+.chart-title {
+  font-size: 10px; font-weight: 700; color: var(--blue);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;
+}
+
+/* fixed height containers for charts */
+.chart-box { position: relative; }
+.chart-box.h160 { height: 160px; }
+.chart-box.h220 { height: 220px; }
+.chart-box.h180 { height: 180px; }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-size: 11px; font-weight: 700; color: var(--blue);
+  text-transform: uppercase; letter-spacing: 2px;
+  margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+}
+
+.section-title::after { content:''; flex:1; height:1px; background: var(--border); }
+
+/* ── TABLE ── */
+.table-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; margin-bottom: 28px;
+  border-top: 2px solid rgba(168,148,109,.5);
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+
+thead th {
+  background: var(--card2);
+  color: var(--muted); text-align: left; padding: 9px 14px;
+  font-size: 9px; text-transform: uppercase; letter-spacing: 1.4px; font-weight: 700;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr { border-bottom: 1px solid rgba(219,163,103,.08); transition: background .1s; }
+tbody tr:hover { background: var(--card2); }
+tbody td { padding: 10px 14px; vertical-align: middle; }
+
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: .3px; white-space: nowrap;
+}
+
+.inst-safra        { background:#A8946D22; color:#FFFAF0; border:1px solid #A8946D50; }
+.inst-brb          { background:#c4aa8722; color:#F5E7CE; border:1px solid #c4aa8750; }
+.inst-xp           { background:#A8946D22; color:#e8d9be; border:1px solid #A8946D50; }
+.inst-avenue       { background:#F5E7CE18; color:#F5E7CE; border:1px solid #F5E7CE40; }
+.inst-bancodobrasil{ background:#A8946D18; color:#c4aa87; border:1px solid #A8946D40; }
+.inst-stoic        { background:#A8946D18; color:#c4aa87; border:1px solid #A8946D40; }
+.inst-outro        { background:#FFFAF018; color:#F5E7CE; border:1px solid #FFFAF040; }
+
+.cls-rf     { background:#A8946D22; color:#FFFAF0; border:1px solid #A8946D45; }
+.cls-coe    { background:#c4aa8720; color:#F5E7CE; border:1px solid #c4aa8745; }
+.cls-acoes  { background:#A8946D20; color:#e8d9be; border:1px solid #A8946D45; }
+.cls-fundos { background:#A8946D18; color:#c4aa87; border:1px solid #A8946D40; }
+.cls-alt    { background:#F5E7CE18; color:#F5E7CE; border:1px solid #F5E7CE40; }
+.cls-imovel { background:#A8946D18; color:#c4aa87; border:1px solid #A8946D40; }
+.cls-outros { background:#FFFAF015; color:#F5E7CE; border:1px solid #FFFAF040; }
+
+.text-green { color: var(--green); }
+.text-red   { color: var(--red); }
+.text-gold  { color: var(--gold2); }
+.text-blue  { color: var(--blue2); }
+.text-muted { color: var(--muted); }
+.text-warn  { color: var(--orange); }
+
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+
+.summary-bar {
+  display: flex; gap: 20px; padding: 10px 14px;
+  background: var(--card2); border-top: 1px solid var(--border);
+  font-size: 11px; flex-wrap: wrap; align-items: center;
+}
+
+.summary-bar span { color: var(--muted); }
+.summary-bar strong { color: var(--blue2); margin-left: 4px; font-family: 'JetBrains Mono'; }
+
+/* ── FORM ── */
+.form-container { max-width: 860px; }
+
+.form-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--blue);
+  border-radius: 10px; padding: 24px; margin-bottom: 18px;
+}
+
+.form-section-title {
+  font-size: 10px; font-weight: 700; color: var(--blue);
+  text-transform: uppercase; letter-spacing: 2px;
+  margin-bottom: 16px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-grid.cols4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.span2 { grid-column: span 2; }
+.form-group.span3 { grid-column: span 3; }
+
+label {
+  font-size: 9px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700;
+}
+
+input, select {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--text); padding: 9px 12px;
+  border-radius: 7px; font: 13px 'Inter';
+  transition: border-color .2s, box-shadow .2s; width: 100%;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(14,165,233,.1);
+}
+
+select option { background: #041224; }
+
+.btn-primary {
+  background: #A8946D;
+  color: #FFFAF0; border: none; padding: 10px 28px;
+  border-radius: 7px; font: 600 13px 'Inter';
+  cursor: pointer; transition: background .2s, transform .1s;
+}
+
+.btn-primary:hover { background: #c4aa87; transform: translateY(-1px); }
+
+.btn-ghost {
+  background: none; border: 1px solid var(--border);
+  color: var(--muted); padding: 9px 18px; border-radius: 7px;
+  font: 12px 'Inter'; cursor: pointer; transition: all .2s;
+}
+
+.btn-ghost:hover { border-color: var(--blue); color: var(--text); }
+
+.btn-danger {
+  background: rgba(239,68,68,.08); color: #f87171;
+  border: 1px solid rgba(239,68,68,.2);
+  padding: 4px 10px; border-radius: 5px; font-size: 11px; cursor: pointer;
+  transition: all .2s;
+}
+
+.btn-danger:hover { background: rgba(239,68,68,.2); }
+
+.form-actions { display: flex; gap: 10px; align-items: center; margin-top: 2px; }
+.divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+/* ── CARTEIRA FILTERS ── */
+.filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.filter-bar input, .filter-bar select { width: auto; min-width: 130px; padding: 7px 11px; font-size: 11.5px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  padding: 12px 20px; border-radius: 8px;
+  font: 500 13px 'Inter'; z-index: 999; display: none;
+  border: 1px solid rgba(255,255,255,.1);
+  animation: toastIn .25s ease;
+}
+
+@keyframes toastIn {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.empty-state { text-align: center; padding: 40px; color: var(--muted); }
+.empty-state div { font-size: 28px; margin-bottom: 8px; }
+
+canvas { max-width: 100%; }
+
+@media (max-width: 900px) {
+  .charts-grid { grid-template-columns: 1fr; }
+  .chart-card.span2 { grid-column: span 1; }
+  .kpi-strip { flex-direction: column; }
+  .hero { flex-direction: column; }
+  .form-grid, .form-grid.cols3, .form-grid.cols4 { grid-template-columns: 1fr 1fr; }
+  main { padding: 16px; }
+  header { padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">3W</div>
+    <div>
+      <h1>3W Investimentos</h1>
+      <span>Gestão Patrimonial</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="client-badge" id="client-badge">👤 André</div>
+    <nav>
+      <button class="active" onclick="goTo('dashboard')">Dashboard</button>
+      <button onclick="goTo('lancamento')">Lançamentos</button>
+      <button onclick="goTo('carteira')">Carteira</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="page-dashboard" class="page active">
+
+  <!-- HERO -->
+  <div class="hero" id="hero-row"></div>
+
+  <!-- FILTROS DO DASHBOARD -->
+  <div class="dash-filters">
+    <span class="filter-label">Filtrar:</span>
+    <select id="df-inst" onchange="renderDashboard()">
+      <option value="">Todas as instituições</option>
+      <option value="Safra">Safra</option>
+      <option value="BRB">BRB</option>
+      <option value="XP">XP</option>
+      <option value="Avenue">Avenue</option>
+      <option value="Banco do Brasil">Banco do Brasil</option>
+      <option value="Stoic">Stoic</option>
+      <option value="Outro">Outro</option>
+    </select>
+    <select id="df-classe" onchange="renderDashboard()">
+      <option value="">Todas as classes</option>
+      <option value="Renda Fixa">Renda Fixa</option>
+      <option value="COE">COE</option>
+      <option value="Ações / BDR">Ações / BDR</option>
+      <option value="Fundos">Fundos</option>
+      <option value="Alternativos">Alternativos</option>
+      <option value="Imóveis">Imóveis</option>
+      <option value="Automóvel">Automóvel</option>
+      <option value="Participação Societária">Participação Societária</option>
+      <option value="Processo Judicial">Processo Judicial</option>
+      <option value="Consórcio">Consórcio</option>
+      <option value="Construção Civil">Construção Civil</option>
+    </select>
+    <select id="df-tipo" onchange="renderDashboard()">
+      <option value="">Fin. + Não-Financeiro</option>
+      <option value="financeiro">Financeiro</option>
+      <option value="nao-financeiro">Não-Financeiro</option>
+    </select>
+    <button class="btn-reset" onclick="resetFilters()">✕ Limpar filtros</button>
+    <span id="df-count" style="font-size:11px;color:var(--muted);margin-left:4px;"></span>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip" id="kpi-strip"></div>
+
+  <!-- CHARTS 2x2 -->
+  <div class="charts-grid" style="margin-top:18px;">
+    <div class="chart-card">
+      <div class="chart-title">Por Classe de Ativo</div>
+      <div class="chart-box h220"><canvas id="chart-classe"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Por Instituição</div>
+      <div class="chart-box h220"><canvas id="chart-inst"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Financeiro vs Não-Financeiro</div>
+      <div class="chart-box h180"><canvas id="chart-fin"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Ativos por Valor</div>
+      <div class="chart-box h180"><canvas id="chart-top"></canvas></div>
+    </div>
+  </div>
+
+  <!-- VENCIMENTOS -->
+  <div class="section-title">Próximos Vencimentos</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Ativo</th><th>Instituição</th><th>Classe</th><th>Valor</th><th>Vencimento</th><th>Prazo</th></tr>
+      </thead>
+      <tbody id="venc-table"></tbody>
+    </table>
+    <div class="summary-bar" id="venc-summary"></div>
+  </div>
+</div>
+
+<!-- ══ LANÇAMENTO ══ -->
+<div id="page-lancamento" class="page">
+  <div style="margin-bottom:20px;">
+    <div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:4px;">Novo Lançamento</div>
+    <div style="font-size:12px;color:var(--muted);">Adicione um ativo à carteira do cliente</div>
+  </div>
+  <div class="form-container">
+    <div class="form-card">
+      <div class="form-section-title">Identificação</div>
+      <div class="form-grid cols3">
+        <div class="form-group span2">
+          <label>Cliente *</label>
+          <input type="text" id="f-cliente" value="André" placeholder="Nome do cliente" />
+        </div>
+        <div class="form-group">
+          <label>Moeda</label>
+          <select id="f-moeda">
+            <option value="BRL">R$ (Real)</option>
+            <option value="USD">$ (Dólar)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="form-section-title">Ativo</div>
+      <div class="form-grid cols3">
+        <div class="form-group">
+          <label>Instituição *</label>
+          <select id="f-inst">
+            <option>Safra</option><option>BRB</option><option>XP</option>
+            <option>Avenue</option><option>Banco do Brasil</option>
+            <option>Stoic</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Classe de Ativo *</label>
+          <select id="f-classe">
+            <option>Renda Fixa</option><option>COE</option>
+            <option>Ações / BDR</option><option>Fundos</option>
+            <option>Alternativos</option><option>Imóveis</option>
+            <option>Automóvel</option><option>Participação Societária</option>
+            <option>Processo Judicial</option><option>Consórcio</option>
+            <option>Construção Civil</option><option>Outros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Indexador</label>
+          <select id="f-indexador">
+            <option value="">—</option>
+            <option>CDI</option><option>IPCA+</option><option>Pré</option><option>SELIC</option>
+          </select>
+        </div>
+        <div class="form-group span2">
+          <label>Nome do Ativo *</label>
+          <input type="text" id="f-ativo" placeholder="Ex: CRI CDI, VALE3, Sala Comercial…" />
+        </div>
+        <div class="form-group">
+          <label>Sub-categoria</label>
+          <input type="text" id="f-sub" placeholder="Ex: CRI, LCI, FII…" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="form-section-title">Valor e Prazo</div>
+      <div class="form-grid cols4">
+        <div class="form-group">
+          <label>Valor (R$) *</label>
+          <input type="number" id="f-valor" placeholder="Ex: 100000" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Data de Referência</label>
+          <input type="date" id="f-data" />
+        </div>
+        <div class="form-group">
+          <label>Vencimento</label>
+          <input type="date" id="f-vencimento" />
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select id="f-tipo">
+            <option value="financeiro">Financeiro</option>
+            <option value="nao-financeiro">Não-Financeiro</option>
+          </select>
+        </div>
+        <div class="form-group span2" style="grid-column:span 4;">
+          <label>Observações</label>
+          <input type="text" id="f-obs" placeholder="Observações adicionais…" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="salvar()">✓ Salvar Ativo</button>
+        <button class="btn-ghost" onclick="limpar()">Limpar</button>
+        <span id="f-preview" style="margin-left:auto;font:600 14px 'JetBrains Mono';color:var(--blue2);"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CARTEIRA ══ -->
+<div id="page-carteira" class="page">
+  <div style="margin-bottom:16px;">
+    <div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:4px;">Carteira Completa</div>
+    <div style="font-size:12px;color:var(--muted);">Todos os ativos registrados</div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" id="fil-nome" placeholder="🔍 Buscar ativo…" oninput="renderCarteira()" />
+    <select id="fil-inst" onchange="renderCarteira()">
+      <option value="">Todas as instituições</option>
+      <option>Safra</option><option>BRB</option><option>XP</option>
+      <option>Avenue</option><option>Banco do Brasil</option><option>Stoic</option><option>Outro</option>
+    </select>
+    <select id="fil-classe" onchange="renderCarteira()">
+      <option value="">Todas as classes</option>
+      <option>Renda Fixa</option><option>COE</option><option>Ações / BDR</option>
+      <option>Fundos</option><option>Alternativos</option><option>Imóveis</option>
+      <option>Automóvel</option><option>Participação Societária</option>
+      <option>Processo Judicial</option><option>Consórcio</option><option>Construção Civil</option>
+    </select>
+    <select id="fil-tipo" onchange="renderCarteira()">
+      <option value="">Financeiro + Não-Fin.</option>
+      <option value="financeiro">Financeiro</option>
+      <option value="nao-financeiro">Não-Financeiro</option>
+    </select>
+    <button class="btn-ghost" onclick="exportCSV()" style="margin-left:auto;">↓ Exportar CSV</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Cliente</th><th>Instituição</th><th>Classe</th>
+          <th>Ativo</th><th>Indexador</th><th>Valor</th><th>Vencimento</th><th>Tipo</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="cart-table"></tbody>
+    </table>
+    <div class="summary-bar" id="cart-summary"></div>
+  </div>
+</div>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+const KEY = '3w_invest_v1';
+
+const SEED = [
+  { id:1,  cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'CRI CDI',           sub:'CRI',        indexador:'CDI',   valor:9070.94,   moeda:'BRL', tipo:'financeiro',     vencimento:'2028-09-18', data:'2025-10-15', obs:'' },
+  { id:2,  cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'CRA IPCA+',         sub:'CRA',        indexador:'IPCA+', valor:108052.67, moeda:'BRL', tipo:'financeiro',     vencimento:'2030-08-15', data:'2025-10-15', obs:'' },
+  { id:3,  cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'Debêntures IPCA+',  sub:'Debêntures', indexador:'IPCA+', valor:180352.99, moeda:'BRL', tipo:'financeiro',     vencimento:'2043-05-15', data:'2025-10-15', obs:'' },
+  { id:4,  cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'Debêntures IPCA+',  sub:'Debêntures', indexador:'IPCA+', valor:21236.65,  moeda:'BRL', tipo:'financeiro',     vencimento:'2037-07-15', data:'2025-10-15', obs:'' },
+  { id:5,  cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'Debêntures IPCA+',  sub:'Debêntures', indexador:'IPCA+', valor:141427.88, moeda:'BRL', tipo:'financeiro',     vencimento:'2043-05-15', data:'2025-10-15', obs:'' },
+  { id:6,  cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'CDP Pré',           sub:'CDP',        indexador:'Pré',   valor:67240.20,  moeda:'BRL', tipo:'financeiro',     vencimento:'2031-05-26', data:'2025-10-15', obs:'' },
+  { id:7,  cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'CDP Pré',           sub:'CDP',        indexador:'Pré',   valor:56081.24,  moeda:'BRL', tipo:'financeiro',     vencimento:'2026-11-30', data:'2025-10-15', obs:'' },
+  { id:8,  cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'CDP Pré',           sub:'CDP',        indexador:'Pré',   valor:59988.23,  moeda:'BRL', tipo:'financeiro',     vencimento:'2026-06-01', data:'2025-10-15', obs:'' },
+  { id:9,  cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'CRI Pré',           sub:'CRI',        indexador:'Pré',   valor:39374.60,  moeda:'BRL', tipo:'financeiro',     vencimento:'2028-12-15', data:'2025-10-15', obs:'' },
+  { id:10, cliente:'André', inst:'Safra', classe:'Renda Fixa', ativo:'Itaú Janeiro RF',   sub:'Fundo RF',   indexador:'CDI',   valor:258275.31, moeda:'BRL', tipo:'financeiro',     vencimento:'2025-10-15', data:'2025-10-15', obs:'' },
+  { id:11, cliente:'André', inst:'Safra', classe:'COE', ativo:'XP Call SOLXPTEC',         sub:'COE',        indexador:'',      valor:183714.07, moeda:'BRL', tipo:'financeiro',     vencimento:'2026-07-30', data:'2025-10-15', obs:'' },
+  { id:12, cliente:'André', inst:'Safra', classe:'COE', ativo:'COE 12.11.2021',           sub:'COE',        indexador:'',      valor:64858.47,  moeda:'BRL', tipo:'financeiro',     vencimento:'2027-07-01', data:'2025-10-15', obs:'' },
+  { id:13, cliente:'André', inst:'Safra', classe:'COE', ativo:'COE 17.10.2022',           sub:'COE',        indexador:'',      valor:110451.02, moeda:'BRL', tipo:'financeiro',     vencimento:'2028-07-03', data:'2025-10-15', obs:'' },
+  { id:14, cliente:'André', inst:'Safra', classe:'COE', ativo:'COE 28.04.2023',           sub:'COE',        indexador:'',      valor:70500.00,  moeda:'BRL', tipo:'financeiro',     vencimento:'2028-07-03', data:'2025-10-15', obs:'' },
+  { id:15, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'MRVE3',            sub:'Ação',       indexador:'',      valor:391.05,    moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:16, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'VALE3',            sub:'Ação',       indexador:'',      valor:95152.00,  moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:17, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'VAMO3',            sub:'Ação',       indexador:'',      valor:55080.00,  moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:18, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'AMZO34',           sub:'BDR',        indexador:'',      valor:5898.40,   moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:19, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'COCA34',           sub:'BDR',        indexador:'',      valor:6013.14,   moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:20, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'GOGL34',           sub:'BDR',        indexador:'',      valor:4941.45,   moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:21, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'IVVB11',           sub:'ETF',        indexador:'',      valor:16500.45,  moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:22, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'JPMC34',           sub:'BDR',        indexador:'',      valor:5919.84,   moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:23, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'MSFT34',           sub:'BDR',        indexador:'',      valor:6034.08,   moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:24, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'NFLX34',           sub:'BDR',        indexador:'',      valor:4515.85,   moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:25, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'NVDC34',           sub:'BDR',        indexador:'',      valor:4158.69,   moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:26, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'VISA34',           sub:'BDR',        indexador:'',      valor:2407.86,   moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:27, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'INBR32',           sub:'BDR',        indexador:'',      valor:86220.00,  moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:28, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'SMRE11',           sub:'FII',        indexador:'',      valor:127216.00, moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:29, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'AZZA3',            sub:'Ação',       indexador:'',      valor:44863.00,  moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:30, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'TSLA34 - HAWK',    sub:'BDR',        indexador:'',      valor:48796.80,  moeda:'BRL', tipo:'financeiro',     vencimento:'2025-10-21', data:'2025-10-15', obs:'' },
+  { id:31, cliente:'André', inst:'Safra', classe:'Ações / BDR', ativo:'M1TA34',           sub:'BDR',        indexador:'',      valor:2815.05,   moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:32, cliente:'André', inst:'BRB',   classe:'Renda Fixa', ativo:'LCI',               sub:'LCI',        indexador:'CDI',   valor:101211.58, moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:33, cliente:'André', inst:'BRB',   classe:'Fundos',     ativo:'Iridium Apollo Fic RF', sub:'Fundo RF',indexador:'CDI',  valor:101397.02, moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:34, cliente:'André', inst:'Banco do Brasil', classe:'Fundos', ativo:'BB RF LP HIGH', sub:'Fundo RF', indexador:'CDI',   valor:195914.70, moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:35, cliente:'André', inst:'Stoic', classe:'Alternativos', ativo:'Empréstimo',       sub:'Empréstimo',indexador:'',      valor:50000.00,  moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:36, cliente:'André', inst:'XP',    classe:'Fundos', ativo:'Newave Energia I Advisory', sub:'Fundo Alt.',indexador:'',   valor:44753.45,  moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:37, cliente:'André', inst:'XP',    classe:'Fundos', ativo:'Newave Energia I Advisory', sub:'Fundo Alt.',indexador:'',   valor:20713.74,  moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:38, cliente:'André', inst:'XP',    classe:'Fundos', ativo:'Sports Media Futebol Br.',  sub:'Fundo Alt.',indexador:'',   valor:28073.59,  moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:39, cliente:'André', inst:'Avenue', classe:'Ações / BDR', ativo:'ETFs (USD)',       sub:'ETF',        indexador:'',     valor:24000.00,  moeda:'USD', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'Dólar' },
+  { id:40, cliente:'André', inst:'Avenue', classe:'Ações / BDR', ativo:'ETF R$',           sub:'ETF',        indexador:'',     valor:128400.00, moeda:'BRL', tipo:'financeiro',     vencimento:'', data:'2025-10-15', obs:'' },
+  { id:41, cliente:'André', inst:'Outro', classe:'Imóveis', ativo:'Sala Comercial',        sub:'Imóvel',     indexador:'',     valor:434000.00, moeda:'BRL', tipo:'nao-financeiro', vencimento:'', data:'2025-10-15', obs:'' },
+  { id:42, cliente:'André', inst:'Outro', classe:'Imóveis', ativo:'Garagem',               sub:'Imóvel',     indexador:'',     valor:49000.00,  moeda:'BRL', tipo:'nao-financeiro', vencimento:'', data:'2025-10-15', obs:'' },
+  { id:43, cliente:'André', inst:'Outro', classe:'Construção Civil', ativo:'Minha Casa Minha Vida', sub:'', indexador:'',      valor:200000.00, moeda:'BRL', tipo:'nao-financeiro', vencimento:'', data:'2025-10-15', obs:'' },
+  { id:44, cliente:'André', inst:'Outro', classe:'Automóvel', ativo:'Jeep Compass',        sub:'Veículo',    indexador:'',     valor:172000.00, moeda:'BRL', tipo:'nao-financeiro', vencimento:'', data:'2025-10-15', obs:'' },
+  { id:45, cliente:'André', inst:'Outro', classe:'Participação Societária', ativo:'Fazenda',sub:'Participação',indexador:'',   valor:2000000.00,moeda:'BRL', tipo:'nao-financeiro', vencimento:'', data:'2025-10-15', obs:'' },
+  { id:46, cliente:'André', inst:'Outro', classe:'Participação Societária', ativo:'Medley', sub:'Participação',indexador:'',   valor:350000.00, moeda:'BRL', tipo:'nao-financeiro', vencimento:'', data:'2025-10-15', obs:'' },
+  { id:47, cliente:'André', inst:'Outro', classe:'Processo Judicial', ativo:'André x R4',  sub:'Judicial',   indexador:'',     valor:2000000.00,moeda:'BRL', tipo:'nao-financeiro', vencimento:'', data:'2025-10-15', obs:'' },
+  { id:48, cliente:'André', inst:'Outro', classe:'Consórcio', ativo:'HS',                  sub:'Consórcio',  indexador:'',     valor:600000.00, moeda:'BRL', tipo:'nao-financeiro', vencimento:'', data:'2025-10-15', obs:'' },
+];
+
+function getData()   { const r=localStorage.getItem(KEY); if(!r){localStorage.setItem(KEY,JSON.stringify(SEED));return SEED;} return JSON.parse(r); }
+function saveData(d) { localStorage.setItem(KEY,JSON.stringify(d)); }
+
+// ════ NAV ════
+function goTo(p) {
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick').includes(p)));
+  if(p==='dashboard') renderDashboard();
+  if(p==='carteira')  renderCarteira();
+}
+
+function resetFilters() {
+  ['df-inst','df-classe','df-tipo'].forEach(id=>document.getElementById(id).value='');
+  renderDashboard();
+}
+
+// ════ COLORS ════
+const CLASSE_COLOR = {
+  'Renda Fixa':'#A8946D','COE':'#c4aa87','Ações / BDR':'#e8d9be',
+  'Fundos':'#8a7a5c','Alternativos':'#F5E7CE','Imóveis':'#bfaa8a',
+  'Automóvel':'#d6c9ae','Participação Societária':'#FFFAF0',
+  'Processo Judicial':'#7a6a4e','Consórcio':'#ede0cc',
+  'Construção Civil':'#6e5f42','Outros':'#c4aa87'
+};
+
+const INST_COLOR = {
+  'Safra':'#A8946D','BRB':'#c4aa87','XP':'#e8d9be',
+  'Avenue':'#F5E7CE','Banco do Brasil':'#8a7a5c','Stoic':'#bfaa8a','Outro':'#FFFAF0'
+};
+
+function classBadge(c) {
+  const m={'Renda Fixa':'cls-rf','COE':'cls-coe','Ações / BDR':'cls-acoes','Fundos':'cls-fundos',
+    'Alternativos':'cls-alt','Imóveis':'cls-imovel'};
+  return m[c]||'cls-outros';
+}
+
+function instBadge(i) {
+  const k=i.toLowerCase().replace(/\s/g,'');
+  return 'inst-'+k;
+}
+
+// ════ DASHBOARD ════
+const charts={};
+
+function renderDashboard() {
+  const all  = getData();
+  const inst  = document.getElementById('df-inst').value;
+  const classe= document.getElementById('df-classe').value;
+  const tipo  = document.getElementById('df-tipo').value;
+
+  const data = all.filter(r=>{
+    if(inst   && r.inst!==inst)    return false;
+    if(classe && r.classe!==classe)return false;
+    if(tipo   && r.tipo!==tipo)    return false;
+    return true;
+  });
+
+  const totalAll = all.reduce((s,r)=>s+r.valor,0);
+  const total    = data.reduce((s,r)=>s+r.valor,0);
+  const totFin   = data.filter(r=>r.tipo==='financeiro').reduce((s,r)=>s+r.valor,0);
+  const totNFin  = data.filter(r=>r.tipo==='nao-financeiro').reduce((s,r)=>s+r.valor,0);
+  const filtered = inst||classe||tipo;
+
+  document.getElementById('df-count').textContent =
+    filtered ? `${data.length} de ${all.length} ativos` : '';
+
+  // HERO
+  document.getElementById('hero-row').innerHTML = `
+    <div class="hero-item primary">
+      <div class="hero-label">Patrimônio ${filtered?'Filtrado':'Total'}</div>
+      <div class="hero-val">${fmtM(total)}</div>
+      <div class="hero-sub">${data.length} ativos · ${filtered?pct(total,totalAll)+' do total':'Base: André'}</div>
+    </div>
+    <div class="hero-item secondary">
+      <div class="hero-label">Patrimônio Financeiro</div>
+      <div class="hero-val">${fmtM(totFin)}</div>
+      <div class="hero-sub">${pct(totFin,total)} do selecionado</div>
+    </div>
+    <div class="hero-item tertiary">
+      <div class="hero-label">Patrimônio Real / Outros</div>
+      <div class="hero-val">${fmtM(totNFin)}</div>
+      <div class="hero-sub">${pct(totNFin,total)} do selecionado</div>
+    </div>
+  `;
+
+  // KPI STRIP
+  const byClasse = groupSum(data,'classe');
+  const rf    = byClasse['Renda Fixa']||0;
+  const acoes = byClasse['Ações / BDR']||0;
+  const fundos= (byClasse['Fundos']||0)+(byClasse['Alternativos']||0);
+  const imovel= (byClasse['Imóveis']||0)+(byClasse['Construção Civil']||0);
+  const part  = byClasse['Participação Societária']||0;
+
+  document.getElementById('kpi-strip').innerHTML = `
+    ${kpi('Renda Fixa',   fmtM(rf),    pct(rf,total),    'c-green')}
+    ${kpi('Ações / BDR',  fmtM(acoes), pct(acoes,total), 'c-purple')}
+    ${kpi('Fundos',       fmtM(fundos),pct(fundos,total),'c-teal')}
+    ${kpi('Imóveis',      fmtM(imovel),pct(imovel,total),'c-gold')}
+    ${kpi('Participações',fmtM(part),  pct(part,total),  'c-orange')}
+    ${kpi('Total de Ativos', data.length, `${Object.keys(byClasse).length} classes`, 'c-blue')}
+  `;
+
+  // Chart: por classe (horizontal bar)
+  const classeLabels = Object.keys(byClasse).sort((a,b)=>byClasse[b]-byClasse[a]);
+  drawHBar('chart-classe',
+    classeLabels.map(l=>l.replace('Participação Societária','Part. Soc.').replace('Processo Judicial','Proc. Judicial').replace('Construção Civil','Const. Civil')),
+    classeLabels.map(k=>byClasse[k]),
+    classeLabels.map(k=>CLASSE_COLOR[k]||'#94a3b8'));
+
+  // Chart: por instituição (doughnut)
+  const byInst = groupSum(data,'inst');
+  drawDoughnut('chart-inst',
+    Object.keys(byInst),
+    Object.values(byInst),
+    Object.keys(byInst).map(k=>INST_COLOR[k]||'#475569'));
+
+  // Chart: financeiro vs nao-financeiro (doughnut)
+  drawDoughnut('chart-fin',
+    ['Financeiro','Não-Financeiro'],
+    [totFin, totNFin],
+    ['#0ea5e9','#c9a84c']);
+
+  // Chart: top 10 (vertical bar)
+  const top10 = [...data].sort((a,b)=>b.valor-a.valor).slice(0,10);
+  drawBar('chart-top',
+    top10.map(r=>r.ativo.length>12?r.ativo.slice(0,12)+'…':r.ativo),
+    top10.map(r=>r.valor),
+    top10.map(r=>CLASSE_COLOR[r.classe]||'#94a3b8'));
+
+  // Vencimentos
+  const hoje = new Date();
+  const comVenc = data.filter(r=>r.vencimento)
+    .map(r=>({...r,dt:new Date(r.vencimento)}))
+    .sort((a,b)=>a.dt-b.dt).slice(0,8);
+
+  document.getElementById('venc-table').innerHTML = comVenc.length
+    ? comVenc.map(r=>{
+        const days = Math.ceil((r.dt-hoje)/864e5);
+        const [cls,lbl] = days<0 ? ['text-red','Vencido'] :
+          days<180 ? ['text-warn',`${days}d`] :
+          days<365 ? ['text-warn',`${Math.round(days/30)}m`] :
+          ['text-green',`${Math.round(days/365)}a`];
+        return `<tr>
+          <td><strong>${r.ativo}</strong></td>
+          <td><span class="badge ${instBadge(r.inst)}">${r.inst}</span></td>
+          <td><span class="badge ${classBadge(r.classe)}">${r.classe}</span></td>
+          <td class="mono text-blue">${fmt(r.valor)}</td>
+          <td class="text-muted">${r.dt.toLocaleDateString('pt-BR')}</td>
+          <td class="${cls} mono" style="font-weight:700;">${lbl}</td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="6"><div class="empty-state"><div>📅</div>Nenhum vencimento registrado</div></td></tr>`;
+
+  document.getElementById('venc-summary').innerHTML = `
+    <span>Com vencimento:</span><strong>${comVenc.length}</strong>
+    <span style="margin-left:14px;">Patrimônio exibido:</span><strong>${fmtM(total)}</strong>
+  `;
+}
+
+function kpi(label,val,sub,cls) {
+  return `<div class="kpi-item ${cls}">
+    <div class="kpi-lbl">${label}</div>
+    <div class="kpi-v ${cls}">${val}</div>
+    <div class="kpi-s">${sub}</div>
+  </div>`;
+}
+
+function groupSum(data,key) {
+  return data.reduce((acc,r)=>{acc[r[key]]=(acc[r[key]]||0)+r.valor;return acc;},{});
+}
+
+function fmt(v)  { return 'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function fmtM(v) {
+  if(v>=1e6) return 'R$'+(v/1e6).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'M';
+  if(v>=1e3) return 'R$'+(v/1e3).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0})+'k';
+  return fmt(v);
+}
+function pct(v,t) { return t>0?Math.round(v/t*100)+'%':'0%'; }
+
+// Horizontal bar (por classe)
+function drawHBar(id, labels, values, colors) {
+  if(charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id).getContext('2d');
+  charts[id] = new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:colors, borderWidth:0, borderRadius:4 }] },
+    options:{
+      indexAxis:'y',
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:1000, easing:'easeOutQuart' },
+      plugins:{
+        legend:{ display:false },
+        datalabels:{
+          anchor:'end', align:'right',
+          color:'#A8946D', font:{size:11, weight:'600', family:'JetBrains Mono'},
+          formatter:v=>v>=1e6?'R$'+(v/1e6).toFixed(1)+'M':v>=1e3?'R$'+(v/1e3).toFixed(0)+'k':''
+        }
+      },
+      scales:{
+        x:{ ticks:{ color:'#A8946D', font:{size:11}, callback:v=>v>=1e6?'R$'+(v/1e6).toFixed(0)+'M':v>=1e3?'R$'+(v/1e3).toFixed(0)+'k':'' }, grid:{ color:'rgba(168,148,109,.08)' }, border:{ display:false } },
+        y:{ ticks:{ color:'#F5E7CE', font:{size:12} }, grid:{ display:false }, border:{ display:false } }
+      },
+      layout:{ padding:{ right:80 } }
+    }
+  });
+}
+
+// Vertical bar (top ativos)
+function drawBar(id, labels, values, colors) {
+  if(charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id).getContext('2d');
+  charts[id] = new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:colors, borderWidth:0, borderRadius:4 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:1000, easing:'easeOutQuart' },
+      plugins:{
+        legend:{ display:false },
+        datalabels:{
+          anchor:'end', align:'end',
+          color:'#A8946D', font:{size:10, weight:'600'},
+          formatter:v=>v>=1e6?'R$'+(v/1e6).toFixed(1)+'M':v>=1e3?'R$'+(v/1e3).toFixed(0)+'k':''
+        }
+      },
+      scales:{
+        x:{ ticks:{ color:'#F5E7CE', font:{size:11, weight:'500'} }, grid:{ display:false }, border:{ display:false } },
+        y:{ ticks:{ color:'#A8946D', font:{size:11}, callback:v=>v>=1e6?'R$'+(v/1e6).toFixed(0)+'M':v>=1e3?'R$'+(v/1e3).toFixed(0)+'k':'' }, grid:{ color:'rgba(168,148,109,.08)' }, border:{ display:false } }
+      },
+      layout:{ padding:{ top:18 } }
+    }
+  });
+}
+
+// Doughnut — legenda à direita, sem espaço vazio embaixo
+function drawDoughnut(id, labels, values, colors) {
+  if(charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id).getContext('2d');
+  const total = values.reduce((s,v)=>s+v,0);
+  charts[id] = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#241e16', borderWidth:2, hoverOffset:6 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{ duration:1200, easing:'easeOutQuart', animateRotate:true },
+      plugins:{
+        legend:{
+          position:'right',
+          labels:{ color:'#F5E7CE', font:{size:12}, padding:10, usePointStyle:true, pointStyleWidth:9, boxWidth:9 }
+        },
+        datalabels:{
+          color:'#fff', font:{size:10, weight:'700'},
+          formatter:v=>{ const p=total>0?Math.round(v/total*100):0; return p>=6?p+'%':''; }
+        }
+      },
+      cutout:'58%'
+    }
+  });
+}
+
+// ════ FORM ════
+function salvar() {
+  const ativo   = document.getElementById('f-ativo').value.trim();
+  const cliente = document.getElementById('f-cliente').value.trim();
+  const valor   = parseFloat(document.getElementById('f-valor').value)||0;
+  if(!ativo||!cliente||!valor){ showToast('Preencha Cliente, Ativo e Valor','error'); return; }
+  const data = getData();
+  const newId = data.length>0?Math.max(...data.map(r=>r.id))+1:1;
+  data.push({
+    id:newId, cliente, inst:document.getElementById('f-inst').value,
+    classe:document.getElementById('f-classe').value, ativo,
+    sub:document.getElementById('f-sub').value.trim(),
+    indexador:document.getElementById('f-indexador').value,
+    valor, moeda:document.getElementById('f-moeda').value,
+    tipo:document.getElementById('f-tipo').value,
+    vencimento:document.getElementById('f-vencimento').value,
+    data:document.getElementById('f-data').value,
+    obs:document.getElementById('f-obs').value.trim(),
+  });
+  saveData(data);
+  showToast(`✓ ${ativo} salvo!`);
+  limpar();
+}
+
+function limpar() {
+  ['f-ativo','f-sub','f-obs','f-vencimento','f-data'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-valor').value='';
+  document.getElementById('f-preview').textContent='';
+}
+
+document.getElementById('f-valor').addEventListener('input',()=>{
+  const v=parseFloat(document.getElementById('f-valor').value)||0;
+  document.getElementById('f-preview').textContent=v>0?fmtM(v):'';
+});
+
+// ════ CARTEIRA ════
+function renderCarteira() {
+  const all    = getData();
+  const nome   = document.getElementById('fil-nome').value.toLowerCase();
+  const inst   = document.getElementById('fil-inst').value;
+  const classe = document.getElementById('fil-classe').value;
+  const tipo   = document.getElementById('fil-tipo').value;
+
+  const data = all.filter(r=>{
+    if(nome   && !r.ativo.toLowerCase().includes(nome) && !r.cliente.toLowerCase().includes(nome)) return false;
+    if(inst   && r.inst!==inst)    return false;
+    if(classe && r.classe!==classe)return false;
+    if(tipo   && r.tipo!==tipo)    return false;
+    return true;
+  });
+
+  if(!data.length){
+    document.getElementById('cart-table').innerHTML=`<tr><td colspan="10"><div class="empty-state"><div>📭</div>Nenhum ativo encontrado</div></td></tr>`;
+    document.getElementById('cart-summary').innerHTML='';
+    return;
+  }
+
+  const hoje=new Date();
+  document.getElementById('cart-table').innerHTML = data.map((r,i)=>{
+    const vStr = r.vencimento
+      ? (()=>{const d=new Date(r.vencimento);const days=Math.ceil((d-hoje)/864e5);const c=days<0?'text-red':days<365?'text-warn':'text-green';return `<span class="${c}">${d.toLocaleDateString('pt-BR')}</span>`;})()
+      : '<span class="text-muted">—</span>';
+    return `<tr>
+      <td class="text-muted">${i+1}</td>
+      <td style="color:#fff;font-weight:500;">${r.cliente}</td>
+      <td><span class="badge ${instBadge(r.inst)}">${r.inst}</span></td>
+      <td><span class="badge ${classBadge(r.classe)}">${r.classe}</span></td>
+      <td><strong>${r.ativo}</strong>${r.indexador?` <span class="text-muted" style="font-size:10px;">${r.indexador}</span>`:''}</td>
+      <td class="text-muted">${r.indexador||'—'}</td>
+      <td class="mono text-blue"><strong>${fmt(r.valor)}</strong>${r.moeda==='USD'?' <small class="text-muted">USD</small>':''}</td>
+      <td>${vStr}</td>
+      <td>${r.tipo==='financeiro'?'<span class="text-green" style="font-size:10px;font-weight:700;">FIN</span>':'<span class="text-warn" style="font-size:10px;font-weight:700;">REAL</span>'}</td>
+      <td><button class="btn-danger" onclick="excluir(${r.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  const totVal=data.reduce((s,r)=>s+r.valor,0);
+  document.getElementById('cart-summary').innerHTML=`
+    <span>Exibindo ${data.length} de ${all.length} ativos</span>
+    <span style="margin-left:14px;">Total selecionado:</span><strong>${fmtM(totVal)}</strong>
+    <span style="margin-left:14px;">Total geral:</span><strong>${fmtM(all.reduce((s,r)=>s+r.valor,0))}</strong>
+  `;
+}
+
+function excluir(id) {
+  if(!confirm('Remover este ativo?')) return;
+  saveData(getData().filter(r=>r.id!==id));
+  renderCarteira();
+  showToast('Ativo removido');
+}
+
+function exportCSV() {
+  const data=getData();
+  const cols=['id','cliente','inst','classe','ativo','sub','indexador','valor','moeda','tipo','vencimento','data','obs'];
+  const rows=[cols.join(';')];
+  data.forEach(r=>rows.push(cols.map(c=>r[c]??'').join(';')));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv;charset=utf-8;'}));
+  a.download='3w_carteira.csv'; a.click();
+}
+
+function showToast(msg,type='success') {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=type==='error'?'#7f1d1d':'#14532d';
+  t.style.borderColor=type==='error'?'#ef4444':'#22c55e';
+  t.style.color='#fff'; t.style.display='block';
+  setTimeout(()=>t.style.display='none', 3000);
+}
+
+renderDashboard();
+</script>
+</body>
+</html>
